@@ -73,7 +73,7 @@ func main() {
 		return
 	}
 	fmt.Printf("Loaded %d images and %d labels\n", len(images), len(labels))
-	fmt.Printf("First image: %v, First label: %d\n", images[0], labels[0])
+	fmt.Printf("First label: %d\n", labels[0])
 
 	// --------------------
 	// extract the first set of activations (784 nodes) and pass them into
@@ -84,20 +84,25 @@ func main() {
 	mat[0] = input 
 	network := createNetwork()
 
-	for i, layer := range network.Layers {
-		outputVector := forwardPass(layer, mat)
-		if i == len(network.Layers) - 1 {
-			mat[0] = utils.SoftMaxVec(outputVector)
-		} else {
-			activated := utils.Activate(outputVector)
-			mat[0] = activated
-		}
-	}
+	// Input Layer -> 1st Hidden Layer
+	first_hiddenLayer := forwardPass(network.Layers[0], mat)
+	activated_first := utils.Activate(first_hiddenLayer)
 
-	output := mat[0]
+	mat[0] = activated_first
+	
+	// 1st Hidden Layer -> 2nd Hidden Layer
+	second_hiddenLayer := forwardPass(network.Layers[1], mat)
+	activated_second := utils.Activate(second_hiddenLayer)
+
+	mat[0] = activated_second
+
+	// 2nd Hidden Layer -> Output Layer
+	output := forwardPass(network.Layers[2], mat)
+	softmaxedOutput := utils.SoftMaxVec(output)
+
 	fmt.Printf("activation before: %d, after: %d\n", len(input), len(output))
-	fmt.Printf("output: %v", output)
+	fmt.Printf("output: %v\n", softmaxedOutput)
 
-	loss := utils.CrossEntropyLoss(output, labels[0])
+	loss := utils.CrossEntropyLoss(softmaxedOutput, labels[0])
 	fmt.Printf("loss: %v", loss)
 }
