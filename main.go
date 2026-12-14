@@ -86,10 +86,10 @@ func main() {
 
 	for i, layer := range network.Layers {
 		outputVector := forwardPass(layer, mat)
-		activated := utils.Activate(outputVector)
-		if i == 2 {
-			mat[0] = utils.SoftMaxVec(activated)
+		if i == len(network.Layers) - 1 {
+			mat[0] = utils.SoftMaxVec(outputVector)
 		} else {
+			activated := utils.Activate(outputVector)
 			mat[0] = activated
 		}
 	}
