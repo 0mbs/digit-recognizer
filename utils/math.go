@@ -26,3 +26,8 @@ func SoftMaxVec(logits []float64) []float64 {
 	}
 	return probabilities
 }
+
+func CrossEntropyLoss(predictions []float64, labels int) float64 {
+	// clamp predictions to avoid log(0)
+	return -math.Log(max(predictions[labels], 1e-12))
+}

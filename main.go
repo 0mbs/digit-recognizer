@@ -73,10 +73,12 @@ func main() {
 		return
 	}
 	fmt.Printf("Loaded %d images and %d labels\n", len(images), len(labels))
+	fmt.Printf("First image: %v, First label: %d\n", images[0], labels[0])
 
 	// --------------------
 	// extract the first set of activations (784 nodes) and pass them into
-	// feedforward neural net which consists of 2 hidden layers (784 -> 16 -> 16)
+	// feedforward neural net which consists of 2 hidden layers (784 -> 16 -> 16).
+	// The output layer has 10 nodes (16 -> 10) which corresponds to the 10 digits (0-9).
 	input := images[0]
 	mat := make([][]float64, 1)
 	mat[0] = input 
@@ -95,4 +97,7 @@ func main() {
 	output := mat[0]
 	fmt.Printf("activation before: %d, after: %d\n", len(input), len(output))
 	fmt.Printf("output: %v", output)
+
+	loss := utils.CrossEntropyLoss(output, labels[0])
+	fmt.Printf("loss: %v", loss)
 }
