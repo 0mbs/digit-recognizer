@@ -4,6 +4,7 @@ import (
 	"digit-recognizer/utils"
 	"fmt"
 	"math/rand"
+	"math"
 )
 
 type Dataset struct {
@@ -20,27 +21,24 @@ type Network struct {
 	Layers []Layer
 }
 
-func generateRandomWeights(row int, col int) [][]float64 {
+func generateRandomWeights(row int, col int, limit float64) [][]float64 {
 	mat := make([][]float64, row)
 	for i := range mat {
 		mat[i] = make([]float64, col)
 		for j := range mat[i] {
-			mat[i][j] = rand.Float64()
+			mat[i][j] = (rand.Float64()*2 - 1) * limit
 		}
 	}
 	return mat
 }
 
 func generateRandomBiases(row int) []float64 {
-	vec := make([]float64, row)
-	for i := range row {
-		vec[i] = rand.Float64()
-	}
-	return vec
+	return make([]float64, row)
 }
 
 func initLayer(inputSize int, outputSize int) Layer {
-	weightMatrix := generateRandomWeights(inputSize, outputSize)
+	limit := math.Sqrt(6.0 / float64(inputSize + outputSize))
+	weightMatrix := generateRandomWeights(inputSize, outputSize, limit)
 	biasVector := generateRandomBiases(outputSize)
 	layer := Layer{Weight: weightMatrix, Bias: biasVector}
 	return layer
